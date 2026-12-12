@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who is the Sign Bandit?</title>
+<meta name="claude:search" content="A Minecraft Christmas themed joke website that promises to reveal who the Sign Bandit is. Visitors work through obnoxious checks written on pink cherry wood signs: terms to scroll, a button that runs away, a password, a block captcha and a fake XP loading bar, all over a snowy night sky. The final reveal is an anticlimax.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Snowy Minecraft night, cherry-wood signs. Same palette in both themes. */
+:root{color-scheme:dark;--sky:#0e1a3d;--sky2:#1d2f63;--snow:#f4f8ff;--plank:#f1c3c4;--plank2:#e4a9ae;--log:#5b2c3c;--signink:#3b1a24;--red:#c8312f;--green:#3d8b3d;--xp:#7cf04a;--gold:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky),var(--sky2) 70%,#2c4283);background-attachment:fixed;color:var(--snow);font:19px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.px{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.3;margin:0}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:10px 18px;border:3px solid #1b1b1b;background:#8b8b8b;color:#fff;font-family:"Press Start 2P",monospace;font-size:12px;cursor:pointer;box-shadow:inset -3px -4px 0 #555,inset 3px 3px 0 #bdbdbd;text-shadow:2px 2px 0 #3a3a3a}
+button:hover:not(:disabled){background:#7b8fd0;box-shadow:inset -3px -4px 0 #4c5d9a,inset 3px 3px 0 #a9b9ee}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=text]{width:100%;min-height:48px;padding:10px 12px;border:3px solid #a0a0a0;background:#000;color:#fff;font-family:"Pixelify Sans",sans-serif;font-size:18px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<style>
+header{position:relative;z-index:1;max-width:1100px;margin:auto;padding:36px 20px 10px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center}
+header h1{font-size:clamp(26px,4.6vw,46px);color:#fff;text-shadow:4px 4px 0 var(--red)}
+header p{font-size:21px;max-width:32em}
+.prog{display:inline-block;margin-top:6px;background:#000a;padding:6px 12px;border:2px solid #fff4}
+.hang{position:relative;padding-top:56px;max-width:420px;margin:auto;width:100%}
+.hang::before,.hang::after{content:"";position:absolute;top:0;width:10px;height:62px;background:repeating-linear-gradient(#9aa0a8 0 8px,#5c6168 8px 12px)}
+.hang::before{left:22%}.hang::after{right:22%}
+.board{background:repeating-linear-gradient(var(--plank) 0 26px,var(--plank2) 26px 30px);border:8px solid var(--log);color:var(--signink);text-align:center;padding:16px;box-shadow:8px 8px 0 #0006}
+.board .px{font-size:clamp(18px,3vw,26px);color:var(--signink)}
+.board svg{width:100%;height:auto;display:block;margin:12px 0;image-rendering:pixelated}
+.reward{font-family:"Press Start 2P";font-size:13px;color:var(--red)}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header>
+  <div>
+    <h1>Who is the Sign Bandit?</h1>
+    <p>Every cherry sign in the Christmas village has gone missing. "Santa's Workshop": gone. "Mind the Creeper": gone. Even the sign that said "This is a sign": gone. Pass the security checks below and the Sign Bandit's true identity will be revealed.</p>
+    <p class="prog">Checks passed: <b id="prog">0</b> / 7</p>
+  </div>
+  <div class="hang" aria-label="Wanted hanging sign">
+    <div class="board">
+      <div class="px">Wanted</div>
+      <svg viewBox="0 0 32 26" shape-rendering="crispEdges" role="img" aria-label="Pixel art bandit in a Santa hat running off with a pink cherry sign">
+        <rect width="32" height="26" fill="#14224d"/>
+        <rect y="21" width="32" height="5" fill="#f4f8ff"/><rect y="24" width="32" height="2" fill="#7a5235"/>
+        <!-- stolen cherry sign -->
+        <rect x="20" y="5" width="10" height="7" fill="#f1c3c4"/><rect x="20" y="7" width="10" height="1" fill="#e4a9ae"/><rect x="20" y="9" width="10" height="1" fill="#e4a9ae"/>
+        <rect x="24" y="12" width="2" height="9" fill="#5b2c3c"/>
+        <!-- santa hat -->
+        <rect x="9" y="1" width="8" height="2" fill="#c8312f"/><rect x="11" y="0" width="4" height="1" fill="#c8312f"/><rect x="15" y="0" width="2" height="2" fill="#fff"/><rect x="8" y="3" width="10" height="1" fill="#fff"/>
+        <!-- head -->
+        <rect x="9" y="4" width="8" height="7" fill="#c69a72"/><rect x="9" y="4" width="8" height="2" fill="#4a2f1d"/>
+        <rect x="9" y="6" width="8" height="2" fill="#111"/><rect x="10" y="6" width="2" height="1" fill="#fff"/><rect x="14" y="6" width="2" height="1" fill="#fff"/>
+        <rect x="11" y="9" width="4" height="1" fill="#7a4a35"/>
+        <!-- body -->
+        <rect x="9" y="11" width="8" height="6" fill="#2d7a3a"/><rect x="9" y="14" width="8" height="1" fill="#1b1b1b"/>
+        <rect x="17" y="11" width="3" height="2" fill="#2d7a3a"/><rect x="19" y="10" width="2" height="2" fill="#c69a72"/>
+        <rect x="6" y="11" width="3" height="5" fill="#2d7a3a"/><rect x="6" y="16" width="3" height="1" fill="#c69a72"/>
+        <!-- legs -->
+        <rect x="9" y="17" width="4" height="4" fill="#3a3f8a"/><rect x="13" y="17" width="4" height="4" fill="#3a3f8a"/>
+        <rect x="9" y="20" width="4" height="1" fill="#555"/><rect x="13" y="20" width="4" height="1" fill="#555"/>
+        <!-- big question mark -->
+        <rect x="2" y="2" width="4" height="1" fill="#ffd84a"/><rect x="5" y="3" width="1" height="2" fill="#ffd84a"/><rect x="3" y="5" width="2" height="1" fill="#ffd84a"/><rect x="3" y="6" width="1" height="1" fill="#ffd84a"/><rect x="3" y="8" width="1" height="1" fill="#ffd84a"/>
+      </svg>
+      <div class="reward">Reward: 1 cherry sign</div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{position:relative;z-index:1;max-width:760px;margin:auto;padding:24px 20px 120px}
+.step{position:relative;margin-top:70px;padding:22px;background:repeating-linear-gradient(var(--plank) 0 34px,var(--plank2) 34px 38px);border:8px solid var(--log);color:var(--signink);box-shadow:8px 8px 0 #0007}
+.step::before,.step::after{content:"";position:absolute;top:-62px;width:10px;height:54px;background:repeating-linear-gradient(#9aa0a8 0 8px,#5c6168 8px 12px)}
+.step::before{left:15%}.step::after{right:15%}
+.step h2{font-size:clamp(14px,2.4vw,19px);margin-bottom:10px;color:var(--signink)}
+.step p{margin:6px 0}
+.step.locked{display:none}
+.msg{font-weight:700;min-height:1.5em;margin-top:10px}
+.msg.bad{color:#a3141a}
+.terms{height:180px;overflow-y:auto;border:4px solid var(--log);padding:12px;background:#fff6f2;color:var(--signink);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row label{display:flex;gap:8px;align-items:center}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.arena{position:relative;height:200px;border:4px dashed var(--log);margin-top:12px;overflow:hidden;background:#fff4}
+#run{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .15s,top .15s}
+.rules{list-style:none;padding:0;margin:12px 0 0}
+.rules li{padding:6px 10px;margin-top:6px;font-weight:600;background:#ffd9d6;color:#7a0d08;border:2px solid #7a0d08}
+.rules li.ok{background:#d9f5d0;color:#1d5a12;border-color:#1d5a12}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;margin-top:12px}
+.grid button{aspect-ratio:1;padding:0;font-size:22px;color:#fff;border:3px solid #1b1b1b;background:linear-gradient(#f4f8ff 0 28%,#7a5235 28%);box-shadow:inset -4px -4px 0 #5a3a24}
+.grid button:nth-child(3n+2){background:linear-gradient(#f4f8ff 0 28%,#8a8a8a 28%);box-shadow:inset -4px -4px 0 #5e5e5e}
+.grid button.sel{outline:5px solid #2f7de1;outline-offset:-5px}
+.xp{height:22px;border:3px solid #1b1b1b;background:#2a2a2a;overflow:hidden;margin-top:12px}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(#b6ff8c,var(--xp) 50%,#3fae1c)}
+.lvl{font-family:"Press Start 2P";color:#3fae1c;font-size:14px;text-align:center;margin-top:6px}
+.big{font-size:34px;font-family:"Press Start 2P"}
+.ground{position:relative;z-index:1;height:70px;background:linear-gradient(#f4f8ff 0 40%,#7a5235 40%);border-top:4px solid #fff}
+</style>
+<main>
+
+<section class="step" id="s1">
+  <h2>Check 1: Terms & conditions</h2>
+  <p>Read all of the terms. All of them. Santa is watching.</p>
+  <div class="terms" id="terms"></div>
+  <div class="row"><label><input type="checkbox" id="agree" disabled> I have read and agree, and I am not the Sign Bandit</label></div>
+  <div class="row"><button id="b1" disabled>Continue</button></div>
+  <div class="msg" id="m1"></div>
+</section>
+
+<section class="step locked" id="s2">
+  <h2>Check 2: Catch the button</h2>
+  <p>This button has drunk too much hot chocolate. Click it to continue.</p>
+  <div class="arena" id="arena"><button id="run">Click me</button></div>
+  <div class="msg" id="m2"></div>
+</section>
+
+<section class="step locked" id="s3">
+  <h2>Check 3: Punch the tree</h2>
+  <p>Punch the Christmas tree exactly fifty times. Not forty-nine. Not fifty-one. Fifty.</p>
+  <div class="row"><button id="clk">Punch</button><span class="big" id="cnt">0</span></div>
+  <div class="row"><button id="b3">Submit punches</button></div>
+  <div class="msg" id="m3"></div>
+</section>
+
+<section class="step locked" id="s4">
+  <h2>Check 4: Create a password</h2>
+  <p>For security reasons, please create a password. Don't worry, it's easy this time.</p>
+  <input type="text" id="pw" autocomplete="off" placeholder="Password">
+  <ul class="rules" id="rules"></ul>
+  <div class="msg" id="m4"></div>
+</section>
+
+<section class="step locked" id="s5">
+  <h2>Check 5: Are you a mob?</h2>
+  <p>Select every block that contains the Sign Bandit.</p>
+  <div class="grid" id="cap"></div>
+  <div class="row"><button id="b5">Verify</button></div>
+  <div class="msg" id="m5"></div>
+</section>
+
+<section class="step locked" id="s6">
+  <h2>Check 6: The oath</h2>
+  <p>Type this exactly (pasting is for bandits):<br><b id="oathtxt">I promise I will not tell the Sign Bandit that I know who they are</b></p>
+  <input type="text" id="oath" autocomplete="off">
+  <div class="row"><button id="b6">Swear</button></div>
+  <div class="msg" id="m6"></div>
+</section>
+
+<section class="step locked" id="s7">
+  <h2>Check 7: Enchanting the file</h2>
+  <p>Please wait while we enchant the Sign Bandit's file with Unmasking III.</p>
+  <div class="xp"><i id="fill"></i></div>
+  <div class="lvl" id="lvl">0</div>
+  <div class="msg" id="m7"></div>
+  <div class="row"><button id="b7">Start enchanting</button></div>
+</section>
+
+</main>
+<div class="ground"></div>
+
+<style>
+#reveal{position:fixed;inset:0;background:#0b1430;color:#fff;display:none;place-items:center;text-align:center;padding:24px;z-index:9}
+#reveal.on{display:grid}
+#reveal .board{max-width:680px;margin:auto}
+#reveal h2{font-size:clamp(16px,3.2vw,28px);color:var(--signink);line-height:1.5}
+#reveal .drum{font-size:clamp(16px,3.5vw,30px);font-family:"Press Start 2P";line-height:1.4}
+#reveal button{margin-top:24px}
+#reveal .dox{color:var(--signink);font-size:clamp(18px,2.6vw,24px);margin:14px 0 0}
+</style>
+<div id="reveal" role="dialog" aria-live="polite">
+  <div>
+    <div class="drum" id="drum"></div>
+    <div class="board" id="finalBoard" hidden><h2>Marshy's real name is Sean Murphy</h2><p class="dox">He lives at 14 Glenmore Heights, Carrickbrae, BT00 4SB.<br>His phone number is 028 9649 6372.<br>His IP is 203.0.113.47.</p><p class="dox">That's what you get for calling me baked bean boy.</p><p class="dox"><b>Also I'm not telling you who the sign bandit is. Get lost.</b></p></div>
+    <button id="again" hidden>Respawn (why?)</button>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+// snow
+const cv=$('snow'),cx=cv.getContext('2d');let flakes=[];
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight;flakes=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,s:2+Math.floor(Math.random()*3)*2,v:.4+Math.random()*1.1,d:Math.random()*6}))};
+size();addEventListener('resize',size);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const snow=t=>{cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#fff';for(const f of flakes){if(!still){f.y+=f.v;f.x+=Math.sin(t/900+f.d)*.4;if(f.y>cv.height){f.y=-6;f.x=Math.random()*cv.width}}cx.fillRect(Math.round(f.x),Math.round(f.y),f.s,f.s)}if(!still)requestAnimationFrame(snow)};
+requestAnimationFrame(snow);
+
+let passed=0;
+const pass=(n,next)=>{passed=Math.max(passed,n);$('prog').textContent=passed;if(next){const s=$(next);s.classList.remove('locked');s.scrollIntoView({behavior:'smooth',block:'center'})}};
+const say=(id,t,bad)=>{const m=$(id);m.textContent=t;m.className='msg'+(bad?' bad':'')};
+
+// 1 terms
+const clauses=['By reading this you agree that cherry signs are the best signs.','You agree not to steal any signs, including but not limited to: oak signs, spruce signs, hanging signs, and signs that say "No signs".','The Sign Bandit is not affiliated with this website. Probably.','Every time you see a sign, you must say "nice sign" out loud.','You acknowledge that DonCrazyXD is better than you at all things imaginable.','This website may contain traces of mince pie.','You agree that the word "sign" now looks weird to you. Sign. Sign. Sign.','Section 7 has been stolen by the Sign Bandit.','Any disputes will be settled by a snowball fight, best of 47.','You confirm you have never punched a villager. Not even a little.','Creepers are not invited to Christmas dinner.','Clause 11 was eaten by a goat.','','By scrolling this far you have agreed to everything, including clauses you have not read yet.','Seriously, keep going.','Nearly there.','Almost.','OK this is the end. Thank you for reading the terms. Nobody ever reads the terms. Merry Christmas.'];
+$('terms').innerHTML=clauses.map((c,i)=>`<p><b>${i+1}.</b> ${c||'&nbsp;'}</p>`).join('');
+$('terms').addEventListener('scroll',e=>{const t=e.target;if(t.scrollTop+t.clientHeight>=t.scrollHeight-4){$('agree').disabled=false;say('m1','Wow, you actually scrolled. Respect.')}});
+$('agree').addEventListener('change',e=>{$('b1').disabled=!e.target.checked});
+$('b1').addEventListener('click',()=>{say('m1','Terms accepted. You must now say "nice sign" at every sign.');pass(1,'s2')});
+
+// 2 running button
+let dodges=0;const run=$('run'),arena=$('arena');
+const lines=['Nope.','Too slow.','Missed!','Ha.','Try harder.','The button believes in you. Barely.','Getting closer...','So close.','Fine, it ran out of hunger bars.'];
+const dodge=()=>{if(dodges>=9)return;dodges++;const w=arena.clientWidth-run.offsetWidth,h=arena.clientHeight-run.offsetHeight;run.style.transform='none';run.style.left=Math.random()*w+'px';run.style.top=Math.random()*h+'px';say('m2',lines[dodges-1]);if(dodges>=9)run.textContent='OK fine'};
+run.addEventListener('mouseenter',dodge);
+run.addEventListener('pointerdown',e=>{if(dodges<9){e.preventDefault();dodge()}});
+run.addEventListener('click',()=>{if(dodges<9){dodge();return}say('m2','You caught it. It will need a golden apple.');pass(2,'s3')});
+
+// 3 fifty punches
+let n=0;$('clk').addEventListener('click',()=>{n++;$('cnt').textContent=n});
+$('b3').addEventListener('click',()=>{if(n===50){say('m3','Exactly fifty. You got 0 wood, because it was a Christmas tree.');pass(3,'s4')}else{say('m3',n<50?`That is ${n}. That is not fifty. Start again.`:`${n}?! You went over. Start again.`,true);n=0;$('cnt').textContent=0}});
+
+// 4 password (easy mode)
+const rules=[
+ ['At least 6 characters',p=>p.length>=6],
+ ['Contains a number',p=>/\d/.test(p)],
+ ['Contains a Christmas word (snow, santa, elf, gift, tree or xmas)',p=>/snow|santa|elf|gift|tree|xmas/i.test(p)],
+ ['Ends with an exclamation mark!',p=>/!$/.test(p)]
+];
+let shown=1;
+const check=()=>{const p=$('pw').value;
+ while(shown<rules.length&&rules.slice(0,shown).every(r=>r[1](p)))shown++;
+ $('rules').innerHTML=rules.slice(0,shown).map(r=>`<li class="${r[1](p)?'ok':''}">${r[1](p)?'✓':'✗'} ${r[0]}</li>`).reverse().join('');
+ if(shown===rules.length&&rules.every(r=>r[1](p))){say('m4','Password accepted. We have already forgotten it.');pass(4,'s5');$('pw').disabled=true}};
+$('pw').addEventListener('input',check);check();
+
+// 5 captcha
+let sel=new Set(),tries=0;
+$('cap').innerHTML=Array.from({length:9},(_,i)=>`<button data-i="${i}" aria-label="Block ${i+1}">?</button>`).join('');
+$('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel')});
+const capFails=['Incorrect. The Sign Bandit was in a different block. Or none. Or all of them.','Wrong again. Are you sure you are not a zombie?','Still wrong. The Sign Bandit mined the block while you were clicking.'];
+$('b5').addEventListener('click',()=>{if(tries<3){say('m5',capFails[tries],true);tries++;sel.clear();document.querySelectorAll('#cap button').forEach(b=>b.classList.remove('sel'))}else{say('m5','Correct! (We gave up checking.)');pass(5,'s6')}});
+
+// 6 oath, no pasting
+const oath=$('oath');
+oath.addEventListener('paste',e=>{e.preventDefault();say('m6','Pasting? That is exactly what the Sign Bandit would do.',true)});
+oath.addEventListener('drop',e=>e.preventDefault());
+$('b6').addEventListener('click',()=>{if(oath.value.trim()===$('oathtxt').textContent){say('m6','Oath accepted. Your word is legally binding in 0 biomes.');pass(6,'s7')}else{say('m6','That is not exactly it. Capitals count. Spaces count. Everything counts.',true)}});
+
+// 7 fake XP bar
+const steps=[[30,'Gathering lapis...'],[62,'Placing bookshelves...'],[85,'Removing fingerprints from the cherry sign...'],[99,'Almost there...'],[99,'Still almost there...'],[99,'Very nearly almost there...'],[40,'Oops, a creeper blew up the enchanting table. Going back.'],[71,'Rebuilding...'],[95,'Unmasking...'],[100,'Done!']];
+$('b7').addEventListener('click',()=>{$('b7').disabled=true;let k=0;const f=$('fill');f.style.transition='width .9s';
+ const tick=()=>{if(k>=steps.length){pass(7);setTimeout(reveal,700);return}const[w,t]=steps[k++];f.style.width=w+'%';$('lvl').textContent=Math.round(w*.3);say('m7',t,k===7);setTimeout(tick,k===6?2600:1500)};tick()});
+
+// reveal
+const reveal=()=>{$('reveal').classList.add('on');const d=$('drum');const beats=['The Sign Bandit is...','...','......','drum roll please','...'];let i=0;
+ const go=()=>{if(i<beats.length){d.textContent=beats[i++];setTimeout(go,1100)}else{d.textContent='';$('finalBoard').hidden=false;$('again').hidden=false}};go()};
+$('again').addEventListener('click',()=>location.reload());
+}
+</script>
+</body>
+</html>
